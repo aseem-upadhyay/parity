@@ -8,6 +8,10 @@ nobody notices until the dashboards do. parity opens the two builds in a
 mobile-web browser, captures every marketing-vendor event and every call to your
 own event APIs, and compares them attribute by attribute.
 
+[![How parity works, in 45 seconds. Click to watch.](media/parity-how-it-works.png)](media/parity-how-it-works.mp4)
+
+*How it works, in 45 seconds. Click the picture to watch the video (no sound).*
+
 - The existing build is the **reference**: the source of truth.
 - The new build is the **candidate**: the one being checked.
 - The output is one zip per run with a `findings.json` that a person or a coding
