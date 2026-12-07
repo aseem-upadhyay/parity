@@ -1,0 +1,57 @@
+{
+  "name": "parity",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Analytics event parity testing: drive two builds of a site, capture every vendor and first-party event, and diff them attribute by attribute.",
+  "keywords": [
+    "analytics",
+    "event-tracking",
+    "parity",
+    "regression-testing",
+    "migration",
+    "data-layer",
+    "gtm",
+    "google-analytics",
+    "playwright",
+    "qa"
+  ],
+  "homepage": "https://github.com/aseem-upadhyay/parity#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aseem-upadhyay/parity.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aseem-upadhyay/parity/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "parity": "bin/parity.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "inject",
+    "ui",
+    "schema",
+    ".env.example",
+    "parity.config.example.json"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "prepare": "tsc -p .",
+    "setup": "playwright install chromium",
+    "parity": "node bin/parity.js"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "fflate": "^0.8.2",
+    "playwright": "^1.65.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

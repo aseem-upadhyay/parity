@@ -1,0 +1,767 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "parity/findings.schema.json",
+  "title": "Parity findings",
+  "description": "Result of one event-parity run: every difference between the events sent by the reference build (source of truth) and the candidate build. Start with `groups` (one entry per root cause), then use `findings` for the per-case detail.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "tool",
+    "run",
+    "builds",
+    "device",
+    "comparison",
+    "cases",
+    "summary",
+    "groups",
+    "findings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\."
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "id",
+        "startedAt",
+        "finishedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "startedAt": {
+          "type": "string"
+        },
+        "finishedAt": {
+          "type": "string"
+        },
+        "tester": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        }
+      }
+    },
+    "builds": {
+      "type": "object",
+      "required": [
+        "reference",
+        "candidate"
+      ],
+      "properties": {
+        "reference": {
+          "$ref": "#/definitions/build"
+        },
+        "candidate": {
+          "$ref": "#/definitions/build"
+        }
+      }
+    },
+    "device": {
+      "type": "string"
+    },
+    "comparison": {
+      "type": "object",
+      "required": [
+        "sourceOfTruth",
+        "orderWithinStep",
+        "masks",
+        "ignoredEvents",
+        "notCompared",
+        "unstable"
+      ],
+      "properties": {
+        "sourceOfTruth": {
+          "const": "reference"
+        },
+        "orderWithinStep": {
+          "const": "ignored"
+        },
+        "masks": {
+          "description": "Attributes left out of the comparison because they change on every run.",
+          "type": "object",
+          "required": [
+            "builtin",
+            "configured",
+            "calibrated"
+          ],
+          "properties": {
+            "builtin": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/mask"
+              }
+            },
+            "configured": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/mask"
+              }
+            },
+            "calibrated": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/mask"
+              }
+            }
+          }
+        },
+        "ignoredEvents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notCompared": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "vendor",
+              "reason"
+            ],
+            "properties": {
+              "vendor": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "unstable": {
+          "description": "Events whose count differed between two runs of the reference build. They are not compared for that case, except that an event the reference sent on both runs and the candidate never sent is still reported as missing.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "case",
+              "event"
+            ],
+            "properties": {
+              "case": {
+                "type": "string"
+              },
+              "event": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "absent": {
+          "description": "Vendor channels that sent nothing on one build during the whole run. Their per-event findings are grouped under one cause.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "vendor",
+              "transport",
+              "build"
+            ],
+            "properties": {
+              "vendor": {
+                "type": "string"
+              },
+              "transport": {
+                "enum": [
+                  "network",
+                  "datalayer"
+                ]
+              },
+              "build": {
+                "enum": [
+                  "reference",
+                  "candidate"
+                ]
+              },
+              "note": {
+                "description": "Present when the absence may be a gap in what was captured and not a difference between the builds. Read it before acting on the findings grouped under this entry.",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "mode": {
+          "description": "How the events were collected. \"replay\" (or left out): recorded cases were replayed on both builds. \"live\": a tester used both builds by hand; each case is one page or one section the tester marked, a finding's step is the order in which that page was first visited, \"step_mismatch\" means the event fired on a different page, and count differences are rated low because a person does not repeat a flow exactly.",
+          "enum": [
+            "replay",
+            "live"
+          ]
+        },
+        "oneSided": {
+          "description": "Live mode only: pages or marked sections that only one build was taken to. They were not compared, so they produce no findings.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "section",
+              "onlyOn",
+              "events"
+            ],
+            "properties": {
+              "section": {
+                "type": "string"
+              },
+              "onlyOn": {
+                "enum": [
+                  "reference",
+                  "candidate"
+                ]
+              },
+              "events": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "candidateExtras": {
+          "description": "\"ignored\" (the default): the comparison only asks whether everything the reference build sends is also sent by the candidate with the same values. Attributes, list items and events that only the candidate sends, and events it sends more often, produce no finding, so there is no \"extra_event\" finding and no \"attribute_extra\" diff. \"reported\": those are findings too.",
+          "enum": [
+            "ignored",
+            "reported"
+          ]
+        }
+      }
+    },
+    "mergedFrom": {
+      "description": "Present when several testers' runs were merged into one file.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "run",
+          "builds"
+        ]
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/case"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "cases",
+        "findings",
+        "groups"
+      ],
+      "properties": {
+        "cases": {
+          "type": "object",
+          "required": [
+            "total",
+            "compared",
+            "replayFailed"
+          ],
+          "properties": {
+            "total": {
+              "type": "integer"
+            },
+            "compared": {
+              "type": "integer"
+            },
+            "replayFailed": {
+              "type": "integer"
+            }
+          }
+        },
+        "findings": {
+          "type": "object",
+          "required": [
+            "total",
+            "byType",
+            "bySeverity",
+            "byVendor"
+          ],
+          "properties": {
+            "total": {
+              "type": "integer"
+            },
+            "byType": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "bySeverity": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            },
+            "byVendor": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "groups": {
+          "type": "integer"
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/group"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/finding"
+      }
+    }
+  },
+  "definitions": {
+    "build": {
+      "type": "object",
+      "required": [
+        "baseUrl",
+        "commit"
+      ],
+      "properties": {
+        "baseUrl": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        }
+      }
+    },
+    "mask": {
+      "type": "object",
+      "required": [
+        "vendor",
+        "transport",
+        "name",
+        "path"
+      ],
+      "properties": {
+        "vendor": {
+          "type": "string"
+        },
+        "transport": {
+          "enum": [
+            "network",
+            "datalayer",
+            "*"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "findingType": {
+      "enum": [
+        "missing_event",
+        "extra_event",
+        "count_mismatch",
+        "attribute_mismatch",
+        "step_mismatch"
+      ]
+    },
+    "diffKind": {
+      "enum": [
+        "attribute_missing",
+        "attribute_extra",
+        "value_mismatch",
+        "type_mismatch"
+      ]
+    },
+    "event": {
+      "description": "One event exactly as a build sent it, after local URLs were replaced by {{BASE}} / {{HOST}}.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "step",
+        "name",
+        "endpoint",
+        "data"
+      ],
+      "properties": {
+        "step": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "data": {}
+      }
+    },
+    "case": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "status",
+        "steps",
+        "events",
+        "fidelity",
+        "findings"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "description": "Only 'compared' cases contribute findings. A replay failure is a problem with the test, never a parity finding.",
+          "enum": [
+            "compared",
+            "replay_failed_reference",
+            "replay_failed_candidate"
+          ]
+        },
+        "stateChanging": {
+          "type": "boolean"
+        },
+        "calibrated": {
+          "type": "boolean"
+        },
+        "steps": {
+          "type": "integer"
+        },
+        "error": {
+          "type": "string"
+        },
+        "failedStep": {
+          "type": "integer"
+        },
+        "events": {
+          "type": "object",
+          "required": [
+            "reference",
+            "candidate"
+          ],
+          "properties": {
+            "reference": {
+              "type": "integer"
+            },
+            "candidate": {
+              "type": "integer"
+            }
+          }
+        },
+        "fidelity": {
+          "description": "Whether the automated run on the reference build followed the tester's manual recording.",
+          "type": "object",
+          "required": [
+            "checked",
+            "ok",
+            "urlMismatches",
+            "eventMismatches"
+          ],
+          "properties": {
+            "checked": {
+              "type": "boolean"
+            },
+            "ok": {
+              "type": "boolean"
+            },
+            "urlMismatches": {
+              "type": "array"
+            },
+            "eventMismatches": {
+              "type": "array"
+            }
+          }
+        },
+        "autoBoundSteps": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "findings": {
+          "type": "integer"
+        }
+      }
+    },
+    "group": {
+      "description": "One root cause. Every finding listed here is expected to be fixed by the same change: the same attribute differing the same way across events, or a vendor channel one build never uses (signature ending in absent_on_<build>).",
+      "type": "object",
+      "required": [
+        "signature",
+        "summary",
+        "vendor",
+        "transport",
+        "event",
+        "type",
+        "occurrences",
+        "cases",
+        "findingIds",
+        "example",
+        "events"
+      ],
+      "properties": {
+        "signature": {
+          "description": "Root-cause key. Every finding in this group lists it in its signatures.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "vendor": {
+          "type": "string"
+        },
+        "transport": {
+          "enum": [
+            "network",
+            "datalayer"
+          ]
+        },
+        "event": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/findingType"
+        },
+        "kind": {
+          "$ref": "#/definitions/diffKind"
+        },
+        "path": {
+          "type": "string"
+        },
+        "occurrences": {
+          "type": "integer"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "findingIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "example": {
+          "type": "object"
+        },
+        "events": {
+          "description": "Every event this cause affects. `event` is the first of them.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "severity",
+        "summary",
+        "vendor",
+        "transport",
+        "event",
+        "endpoint",
+        "case",
+        "url",
+        "diffs",
+        "signatures",
+        "expected",
+        "actual",
+        "evidence",
+        "verify"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^f_"
+        },
+        "type": {
+          "$ref": "#/definitions/findingType"
+        },
+        "severity": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "vendor": {
+          "type": "string"
+        },
+        "transport": {
+          "enum": [
+            "network",
+            "datalayer"
+          ]
+        },
+        "event": {
+          "type": "string"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "case": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "step",
+            "action"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "step": {
+              "type": "integer"
+            },
+            "action": {
+              "type": "string"
+            }
+          }
+        },
+        "url": {
+          "type": "object",
+          "properties": {
+            "reference": {
+              "type": "string"
+            },
+            "candidate": {
+              "type": "string"
+            }
+          }
+        },
+        "count": {
+          "type": "object",
+          "required": [
+            "expected",
+            "actual"
+          ],
+          "properties": {
+            "expected": {
+              "type": "integer"
+            },
+            "actual": {
+              "type": "integer"
+            }
+          }
+        },
+        "steps": {
+          "type": "object",
+          "required": [
+            "expected",
+            "actual"
+          ],
+          "properties": {
+            "expected": {
+              "type": "integer"
+            },
+            "actual": {
+              "type": "integer"
+            }
+          }
+        },
+        "diffs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "kind",
+              "signature"
+            ],
+            "properties": {
+              "path": {
+                "description": "JSON pointer into the event's data.",
+                "type": "string"
+              },
+              "kind": {
+                "$ref": "#/definitions/diffKind"
+              },
+              "expected": {},
+              "actual": {},
+              "signature": {
+                "description": "The signature of the group this attribute difference belongs to.",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "signatures": {
+          "description": "The signature of every group this finding belongs to. Join on groups[].signature.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "expected": {
+          "$ref": "#/definitions/event"
+        },
+        "actual": {
+          "$ref": "#/definitions/event"
+        },
+        "origin": {
+          "description": "Call site in the reference build that fired the event.",
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verify": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

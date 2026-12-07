@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.DS_Store
+
+# Everything below is one tester's own setup and output, not part of the tool.
+
+# The two build URLs and the other settings. Can hold a password.
+.env
+.env.*
+!.env.example
+parity.config.json
+# Each tester's own list of keys to leave out of the comparison.
+parity.ignore.json
+
+# Recorded flows belong to the site they were recorded on. Commit them in the
+# project that is being tested, not here.
+/cases/
+# Session snapshots hold login cookies and tokens. Never commit or share them.
+*.state.json
+
+runs/
+live/
+discovery/
+merged/
+# Earlier cases, runs and discovery output, set aside when starting over.
+.archive/

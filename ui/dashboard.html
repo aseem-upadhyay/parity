@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parity live</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--muted:#5f6876;--line:#dfe3e8;--high:#c62828;--medium:#b26a00;--low:#4b5563;--ok:#1b7f3b;--code:#f0f2f5;--accent:#1f5fbf;--wait:#6b4fbb}
+@media (prefers-color-scheme:dark){:root{--bg:#101216;--card:#181b21;--ink:#eceef2;--muted:#9aa3af;--line:#2a2f38;--high:#ff7b72;--medium:#f2b65a;--low:#9aa3af;--ok:#5fd38d;--code:#0d0f13;--accent:#7fb0ff;--wait:#b9a4ff}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{display:flex;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{font-size:15px;margin:0}
+header .grow{flex:1;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:inherit;padding:5px 11px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.small{padding:1px 7px;font-size:12px}
+button:disabled{opacity:.5;cursor:default}
+input[type=text]{font:inherit;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:0}
+nav{display:none;border-bottom:1px solid var(--line);background:var(--card)}
+nav button{border:0;border-radius:0;border-bottom:2px solid transparent;flex:1;padding:8px 4px}
+nav button.on{border-bottom-color:var(--accent);color:var(--accent);font-weight:600}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(250px,1fr) minmax(250px,1fr) minmax(420px,1.7fr);gap:1px;background:var(--line)}
+section{background:var(--bg);min-height:0;display:flex;flex-direction:column}
+section>.head{padding:10px 14px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+section>.body{flex:1;min-height:0;overflow:auto;padding:10px 14px 40px}
+h2{font-size:13px;margin:0;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+h2 b{color:var(--ink)}
+h3{font-size:13px;margin:18px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.url{font-size:12.5px;color:var(--muted);word-break:break-all;margin-top:2px}
+.now{margin-top:6px;font-size:13px;word-break:break-all}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
+.chip{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--code);border:1px solid var(--line);white-space:nowrap}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:13px}
+.row:hover{background:var(--card)}
+.row .t{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+.row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .v{font-weight:600}
+.row .k{color:var(--muted);font-size:11.5px}
+.row.off{opacity:.55}
+.pagebreak{font-size:11.5px;color:var(--muted);margin:10px 0 2px;padding-top:6px;border-top:1px dashed var(--line);word-break:break-all}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.tile b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:12px}
+.tile.high b{color:var(--high)}.tile.medium b{color:var(--medium)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.bar input{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px;margin:0 0 8px;overflow:hidden}
+.card>summary{list-style:none;cursor:pointer;padding:8px 10px;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start}
+.card>summary::-webkit-details-marker{display:none}
+.sev{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 7px;border-radius:5px;border:1px solid currentColor;white-space:nowrap}
+.sev.high{color:var(--high)}.sev.medium{color:var(--medium)}.sev.low{color:var(--low)}
+.count{color:var(--muted);font-size:12px;white-space:nowrap}
+.card .in{padding:2px 10px 10px;border-top:1px solid var(--line)}
+.f{padding:8px 0;border-bottom:1px solid var(--line)}
+.f:last-child{border-bottom:0}
+.f .where{color:var(--muted);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:5px}
+td,th{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase}
+code,pre{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+code{background:var(--code);padding:0 4px;border-radius:4px;word-break:break-all}
+pre{background:var(--code);padding:8px 10px;border-radius:7px;overflow:auto;max-height:320px;margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
+.sec{display:grid;grid-template-columns:1fr auto;gap:8px;padding:5px 8px;border-radius:6px;font-size:13px;align-items:baseline}
+.sec:nth-child(odd){background:var(--card)}
+.sec .p{word-break:break-all}
+.st{font-size:12px;white-space:nowrap}
+.st.ok{color:var(--ok)}.st.diff{color:var(--high)}.st.wait{color:var(--wait)}.st.settle{color:var(--muted)}
+.empty{color:var(--muted);padding:18px 4px;text-align:center}
+.note{background:var(--card);border:1px solid var(--medium);border-radius:9px;padding:8px 10px;margin:0 0 8px;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:min(820px,94vw);max-height:88vh;padding:14px 16px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog pre{max-height:62vh}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:9px;font-size:13px;max-width:90vw;display:none}
+@media (max-width:980px){
+  nav{display:flex}
+  main{grid-template-columns:1fr}
+  main>section{display:none}
+  main>section.on{display:flex}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Parity live</h1>
+  <span class="grow" id="status">Connecting…</span>
+  <button id="export" class="primary" title="Write findings.json, the report and the zip for what has been compared so far">Export findings</button>
+  <button id="clear" title="Forget the events collected so far and start comparing afresh. The logs on disk are kept.">Clear</button>
+  <button id="end" title="Close both builds and stop the session">End</button>
+</header>
+<nav>
+  <button data-tab="reference">Reference</button>
+  <button data-tab="candidate">Candidate</button>
+  <button data-tab="diff" class="on">Differences</button>
+</nav>
+<main>
+  <section id="reference"><div class="head"><div class="info"></div><div class="bar"><input type="text" data-filter="reference" placeholder="Filter events by vendor, name or page"></div></div><div class="body"></div></section>
+  <section id="candidate"><div class="head"><div class="info"></div><div class="bar"><input type="text" data-filter="candidate" placeholder="Filter events by vendor, name or page"></div></div><div class="body"></div></section>
+  <section id="diff" class="on"><div class="head"><div class="info"></div><div class="bar" id="markbar"></div><div class="bar"><input type="text" id="issue-filter" placeholder="Filter issues by vendor, event, field or page"><label style="white-space:nowrap"><input type="checkbox" id="high-only"> High only</label></div></div><div class="body"></div></section>
+</main>
+<dialog id="dialog"><div id="dialog-body"></div><div class="bar" style="justify-content:flex-end"><button id="dialog-close">Close</button></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  var TOKEN = '__PARITY_TOKEN__';
+  var TYPE = { missing_event: 'Missing on candidate', extra_event: 'Only on candidate', count_mismatch: 'Count differs', attribute_mismatch: 'Attributes differ', step_mismatch: 'Fired on a different page' };
+  var KIND = { attribute_missing: 'missing', attribute_extra: 'extra', value_mismatch: 'different value', type_mismatch: 'different type' };
+  var NAME = { reference: 'Reference', candidate: 'Candidate' };
+  var state = null, last = {}, open = {}, filter = { reference: '', candidate: '' }, issues = { text: '', high: false }, ended = false;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function show(v) { return v === undefined ? '<span class="count">nothing</span>' : '<code>' + esc(typeof v === 'string' ? v : JSON.stringify(v)) + '</code>'; }
+  function time(ts) { var d = new Date(ts); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) { return String(n).padStart(2, '0'); }).join(':'); }
+  function toast(text) { var t = $('toast'); t.textContent = text; t.style.display = 'block'; clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.style.display = 'none'; }, 5000); }
+
+  function api(route, body) {
+    return fetch('/api/' + route, { method: body === undefined ? 'GET' : 'POST', headers: { 'x-parity-token': TOKEN, 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
+      .then(function (res) { return res.json().then(function (json) { if (!res.ok) throw new Error(json.error || 'Request failed'); return json; }); });
+  }
+  function act(route, body, done) {
+    return api(route, body || {}).then(function (r) { if (done) done(r); return refresh(); }).catch(function (e) { toast(e.message); });
+  }
+
+  // Re-render a pane only when what it shows has changed, so scrolling and open cards are left alone.
+  function put(el, key, html) { if (last[key] === html) return; last[key] = html; el.innerHTML = html; }
+
+  function renderBuild(b) {
+    var info = state.builds[b], el = $(b);
+    put(el.querySelector('.info'), b + 'h',
+      '<h2><b>' + NAME[b] + '</b>' + (b === 'reference' ? ' · source of truth' : ' · being checked') + '</h2>' +
+      '<div class="url">' + esc(info.url) + '</div>' +
+      '<div class="now">Now on <code>' + esc(info.page || 'no page yet') + '</code></div>' +
+      '<div class="chips"><span class="chip"><b>' + info.events + '</b> events</span><span class="chip"><b>' + info.kinds + '</b> kinds</span>' +
+      info.vendors.map(function (v) { return '<span class="chip">' + esc(v.vendor) + ' ' + (v.network + v.datalayer) + '</span>'; }).join('') + '</div>');
+    var q = filter[b].toLowerCase();
+    var rows = info.recent.filter(function (e) { return !q || (e.vendor + ' ' + e.name + ' ' + e.page + ' ' + e.transport).toLowerCase().indexOf(q) >= 0; });
+    var html = '', where = null;
+    rows.forEach(function (e) {
+      var at = e.mark ? 'Mark: ' + e.mark : e.page;
+      if (at !== where) { where = at; html += '<div class="pagebreak">' + esc(at) + '</div>'; }
+      html += '<div class="row' + (e.compared ? '' : ' off') + '" data-event="' + b + ':' + e.id + '" title="' + (e.compared ? 'Show the payload' : 'Captured but not compared') + '">' +
+        '<span class="t">' + time(e.ts) + '</span><span class="n"><span class="v">' + esc(e.vendor) + '</span> ' + esc(e.name) + '</span>' +
+        '<span class="k">' + (e.transport === 'datalayer' ? 'data layer' : 'network') + '</span></div>';
+    });
+    if (!rows.length) html = '<div class="empty">' + (info.events ? 'No event matches the filter.' : 'No events yet. Use this build in its window.') + '</div>';
+    if (info.events > info.recent.length && !q) html += '<div class="empty">Showing the latest ' + info.recent.length + ' of ' + info.events + '. All of them are in the log on disk.</div>';
+    if (info.unmatched.length) {
+      html += '<h3>Not captured</h3><div class="note">This build posts data to ' + info.unmatched.length + ' address(es) that no vendor or internal-API pattern matches. If one is an event or logging backend, add it to <code>internalApis</code> in the config.' +
+        info.unmatched.map(function (h) { return '<div style="margin-top:6px"><b>' + esc(h.host) + '</b><br><span class="count">' + h.samples.slice(0, 5).map(esc).join(' · ') + '</span></div>'; }).join('') + '</div>';
+    }
+    put(el.querySelector('.body'), b + 'b', html);
+  }
+
+  function renderFinding(f, scope) {
+    var html = '<div class="f"><div>' + esc(f.summary) + '</div><div class="where">' + esc(f.section) + ' · ' + esc(TYPE[f.type] || f.type) + '</div>';
+    if (f.diffs.length) {
+      html += '<table><tr><th>Field</th><th>Difference</th><th>Reference</th><th>Candidate</th><th></th></tr>' + f.diffs.map(function (d) {
+        var can = d.path.charAt(1) !== '@';
+        return '<tr><td><code>' + esc(d.path) + '</code></td><td>' + esc(KIND[d.kind] || d.kind) + '</td><td>' + show(d.expected) + '</td><td>' + show(d.actual) + '</td><td>' +
+          (can ? '<button class="small" data-ignore="' + esc(JSON.stringify({ vendor: f.vendor, transport: f.transport, name: '*', path: d.path })) + '" title="Stop comparing this field on every ' + esc(f.vendor) + ' event. Saved to the config.">Ignore field</button>' : '') + '</td></tr>';
+      }).join('') + '</table>';
+    }
+    return html + '<div class="bar"><button class="small" data-finding="' + esc(f.id) + '">Show both payloads</button></div></div>';
+  }
+
+  function renderDiff() {
+    var d = state.diff, s = d.summary, sev = s.bySeverity || {}, el = $('diff');
+    var head = '<h2><b>Differences</b> · candidate against reference</h2>' +
+      '<div class="tiles" style="margin-top:8px">' +
+      '<div class="tile"><b>' + s.groups + '</b><span>root causes</span></div>' +
+      '<div class="tile high"><b>' + (sev.high || 0) + '</b><span>high</span></div>' +
+      '<div class="tile medium"><b>' + (sev.medium || 0) + '</b><span>medium</span></div>' +
+      '<div class="tile"><b>' + s.compared + '</b><span>pages compared</span></div>' +
+      '<div class="tile"><b>' + s.waiting + '</b><span>waiting</span></div></div>';
+    put(el.querySelector('.info'), 'dh', head);
+    // Kept apart from the tiles, so typing a name is not interrupted when a count changes.
+    put($('markbar'), 'dm', state.session.mark
+      ? '<span>Marked section: <b>' + esc(state.session.mark) + '</b>. Do it on both builds, then</span><button data-act="unmark">End mark</button>'
+      : '<input type="text" id="mark-name" placeholder="Name a section to compare as one unit, e.g. Contact form"><button data-act="mark">Mark</button>');
+
+    var html = '';
+    d.absent.filter(function (a) { return a.note; }).forEach(function (a) { html += '<div class="note"><b>Check first.</b> ' + esc(a.note) + '</div>'; });
+    html += '<h3>Issues' + (d.groups.length ? ' · most frequent first' : '') + '</h3>';
+    if (!d.extras) html += '<div class="count" style="margin-bottom:6px">Checking that everything the reference sends is also sent by the candidate. What only the candidate sends is not listed.</div>';
+    if (!d.groups.length) {
+      html += '<div class="empty">' + (s.compared ? 'No difference on the ' + s.compared + ' page(s) compared so far.' : 'Nothing to compare yet. A page is compared once both builds have been on it.') + '</div>';
+    }
+    var byId = {};
+    d.findings.forEach(function (f) { byId[f.id] = f; });
+    var q = issues.text.toLowerCase();
+    var shown = d.groups.filter(function (g) {
+      if (issues.high && g.severity !== 'high') return false;
+      if (!q) return true;
+      var hay = g.summary + ' ' + g.vendor + ' ' + (g.path || '') + ' ' + g.events.join(' ') + ' ' + g.findingIds.map(function (id) { return byId[id] ? byId[id].section : ''; }).join(' ');
+      return hay.toLowerCase().indexOf(q) >= 0;
+    });
+    if (d.groups.length && !shown.length) html += '<div class="empty">No issue matches the filter.</div>';
+    else if (shown.length < d.groups.length) html += '<div class="count" style="margin-bottom:6px">Showing ' + shown.length + ' of ' + d.groups.length + ' issues.</div>';
+    shown.forEach(function (g) {
+      var isOpen = open[g.signature];
+      html += '<details class="card" data-group="' + esc(g.signature) + '"' + (isOpen ? ' open' : '') + '><summary><span class="sev ' + g.severity + '">' + g.severity + '</span><span>' + esc(g.summary) + '</span><span class="count">' + g.occurrences + '×</span></summary>';
+      if (isOpen) html += '<div class="in">' + g.findingIds.map(function (id) { return byId[id] ? renderFinding(byId[id]) : ''; }).join('') + '</div>';
+      html += '</details>';
+    });
+
+    html += '<h3>Pages</h3>';
+    if (!d.sections.length) html += '<div class="empty">No page visited yet.</div>';
+    d.sections.forEach(function (x) {
+      var st, cls;
+      if (x.status === 'waiting') { st = 'waiting for the ' + x.waitingFor + ' build'; cls = 'wait'; }
+      else if (x.findings) { st = x.findings + ' difference' + (x.findings === 1 ? '' : 's'); cls = 'diff'; }
+      else { st = 'matches'; cls = 'ok'; }
+      if (x.settling && x.status !== 'waiting') st += ' · still receiving';
+      html += '<div class="sec"><span class="p">' + (x.kind === 'mark' ? 'Mark: ' : '') + esc(x.title) + ' <span class="count">' + x.events.reference + ' / ' + x.events.candidate + ' events</span></span><span class="st ' + cls + '">' + st + '</span></div>';
+    });
+
+    html += '<h3>Fields not compared</h3>';
+    html += d.ignored.length ? d.ignored.map(function (m, i) {
+      return '<div class="sec"><span class="p"><code>' + esc(m.path) + '</code> on ' + esc(m.vendor) + ' ' + esc(m.transport === '*' ? '' : m.transport) + (m.name === '*' ? '' : ' "' + esc(m.name) + '"') + '</span><button class="small" data-unignore="' + i + '">Compare again</button></div>';
+    }).join('') : '<div class="count">None added by you. Use "Ignore field" on a difference that changes on every visit.</div>';
+    if (d.shaped.length) {
+      html += '<details style="margin-top:8px"><summary class="count" style="cursor:pointer">' + d.shaped.length + ' field(s) compared by kind, not by value (timestamps, generated ids)</summary>' +
+        d.shaped.map(function (m) { return '<div class="sec"><span class="p"><code>' + esc(m.path) + '</code> on ' + esc(m.vendor) + ' "' + esc(m.name) + '"</span><span class="count">' + esc((m.reason || '').replace(/ here;.*/, '')) + '</span></div>'; }).join('') + '</details>';
+    }
+    if (state.session.exports.length) {
+      html += '<h3>Exports</h3>' + state.session.exports.map(function (e) { return '<div class="sec"><span class="p"><code>' + esc(e.zip || e.runDir) + '</code></span><span class="count">' + e.findings + ' findings</span></div>'; }).join('');
+    }
+    put(el.querySelector('.body'), 'db', html);
+  }
+
+  function render() {
+    if (!state) return;
+    var s = state.diff.summary;
+    $('status').textContent = ended ? 'Session ended. The event logs are in ' + state.session.dir : 'Comparing live · ' + state.builds.reference.events + ' reference and ' + state.builds.candidate.events + ' candidate events · ' + s.findings + ' findings';
+    renderBuild('reference'); renderBuild('candidate'); renderDiff();
+  }
+
+  function refresh() {
+    return api('state').then(function (s) { state = s; render(); }).catch(function () {
+      if (!ended) { ended = true; ['export', 'clear', 'end'].forEach(function (id) { $(id).disabled = true; }); render(); if (!state) $('status').textContent = 'The session is not running.'; }
+    });
+  }
+
+  function dialog(html) { $('dialog-body').innerHTML = html; if (!$('dialog').open) $('dialog').showModal(); }
+  $('dialog-close').onclick = function () { $('dialog').close(); };
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-event],[data-finding],[data-ignore],[data-unignore],[data-act],[data-tab]');
+    if (!t) return;
+    if (t.dataset.tab) {
+      document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b === t); });
+      document.querySelectorAll('main>section').forEach(function (x) { x.classList.toggle('on', x.id === t.dataset.tab); });
+    } else if (t.dataset.event) {
+      var p = t.dataset.event.split(':');
+      api('event?build=' + p[0] + '&id=' + p[1]).then(function (ev) {
+        dialog('<h2><b>' + esc(ev.vendor) + '</b> · ' + esc(ev.name) + '</h2><div class="url">' + NAME[p[0]] + ' · ' + (ev.transport === 'datalayer' ? 'data layer call to ' : 'network hit to ') + esc(ev.endpoint) + ' · ' + time(ev.ts) + ' · page ' + esc(ev.page || '') + (ev.compared ? '' : ' · not compared') + '</div><pre>' + esc(JSON.stringify(ev.data, null, 2)) + '</pre>' + (ev.origin ? '<div class="url">Fired from ' + esc(ev.origin) + '</div>' : ''));
+      }).catch(function (err) { toast(err.message); });
+    } else if (t.dataset.finding) {
+      api('finding?id=' + encodeURIComponent(t.dataset.finding)).then(function (f) {
+        var side = function (label, ev) { return '<div><h3 style="margin-top:8px">' + label + '</h3><pre>' + esc(ev ? JSON.stringify(ev.data, null, 2) : 'not sent') + '</pre></div>'; };
+        dialog('<h2><b>' + esc(f.vendor) + '</b> · ' + esc(f.event) + '</h2><div class="now">' + esc(f.summary) + '</div><div class="two">' + side('Reference', f.expected) + side('Candidate', f.actual) + '</div>' + (f.origin ? '<div class="url">Reference fired it from ' + esc(f.origin) + '</div>' : ''));
+      }).catch(function (err) { toast(err.message); });
+    } else if (t.dataset.ignore) {
+      act('ignore', JSON.parse(t.dataset.ignore), function () { toast('That field is no longer compared. Undo it under "Fields not compared".'); });
+    } else if (t.dataset.unignore) {
+      act('unignore', { index: Number(t.dataset.unignore) });
+    } else if (t.dataset.act === 'mark') {
+      act('mark', { name: ($('mark-name') || {}).value || '' });
+    } else if (t.dataset.act === 'unmark') {
+      act('unmark');
+    }
+  });
+  document.addEventListener('toggle', function (e) {
+    var g = e.target.dataset && e.target.dataset.group;
+    if (!g || !!open[g] === e.target.open) return;
+    open[g] = e.target.open;
+    last.db = null;
+    renderDiff();
+  }, true);
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'issue-filter' || e.target.id === 'high-only') {
+      issues = { text: $('issue-filter').value, high: $('high-only').checked };
+      return renderDiff();
+    }
+    var b = e.target.dataset && e.target.dataset.filter;
+    if (!b) return;
+    filter[b] = e.target.value;
+    renderBuild(b);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.id === 'mark-name') act('mark', { name: e.target.value });
+  });
+  $('export').onclick = function () { act('export', {}, function (r) { toast('Exported ' + r.findings + ' findings to ' + (r.zip || r.runDir)); }); };
+  $('clear').onclick = function () { if (confirm('Forget the events collected so far and start comparing afresh? The logs on disk are kept.')) act('clear'); };
+  $('end').onclick = function () { if (confirm('Close both builds and end the session?')) { ended = true; api('end', {}).catch(function () {}); ['export', 'clear', 'end'].forEach(function (id) { $(id).disabled = true; }); render(); } };
+
+  refresh();
+  setInterval(function () { if (!ended) refresh(); }, 1500);
+})();
+</script>
+</body>
+</html>

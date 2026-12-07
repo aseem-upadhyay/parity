@@ -1,0 +1,54 @@
+{
+  "builds": {
+    "reference": {
+      "baseUrl": "https://staging.example.com?build=stable",
+      "commit": "a1b2c3d"
+    },
+    "candidate": {
+      "baseUrl": "https://staging.example.com?build=next",
+      "commit": "e4f5a6b"
+    }
+  },
+  "device": "Pixel 7",
+  "tester": "",
+  "settleMs": 2500,
+  "stepTimeoutMs": 15000,
+  "blockServiceWorkers": true,
+  "compareVendorHits": false,
+  "reportCandidateExtras": false,
+  "internalApis": [
+    {
+      "name": "events",
+      "pattern": "events(-[a-z0-9]+)?\\.example\\.com/v1/track",
+      "respond": "passthrough",
+      "eventsPath": "/events",
+      "namePath": "/name"
+    }
+  ],
+  "vendors": [
+    {
+      "name": "my-pixel",
+      "hits": ["^https?://collect\\.pixel\\.example/"],
+      "globals": [{ "global": "myPixelQueue", "kind": "array" }]
+    },
+    {
+      "name": "google-ads",
+      "compare": "all"
+    }
+  ],
+  "ignoreEvents": [
+    "ga|datalayer|gtm.*"
+  ],
+  "masks": [
+    {
+      "vendor": "events",
+      "transport": "network",
+      "name": "*",
+      "path": "/body/session_id",
+      "reason": "new on every visit"
+    }
+  ],
+  "rewrites": [],
+  "casesDir": "cases",
+  "runsDir": "runs"
+}
